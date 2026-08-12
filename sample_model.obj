@@ -1,0 +1,36 @@
+# Sample 3D house model - 3 box-shaped rooms, Z-up, units = feet
+# Room dimensions intentionally match sample_plan.dxf for cross-validation:
+#   Bedroom 1:   14 x 12 ft  (168 sqft)
+#   Living Room: 14 x 16 ft  (224 sqft)
+#   Kitchen:     10 x 8 ft   (80 sqft)
+# Each room extruded 10 ft high.
+
+o Bedroom_1
+v 0 0 0
+v 14 0 0
+v 14 12 0
+v 0 12 0
+v 0 0 10
+v 14 0 10
+v 14 12 10
+v 0 12 10
+
+o Living_Room
+v 14 0 0
+v 28 0 0
+v 28 16 0
+v 14 16 0
+v 14 0 10
+v 28 0 10
+v 28 16 10
+v 14 16 10
+
+o Kitchen
+v 0 12 0
+v 10 12 0
+v 10 20 0
+v 0 20 0
+v 0 12 10
+v 10 12 10
+v 10 20 10
+v 0 20 10

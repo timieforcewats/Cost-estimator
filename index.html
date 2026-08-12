@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Construction Cost Estimator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Construction Cost Estimator</h1>
+    <p>2D plan / 3D model / manual rooms &rarr; material BOQ &amp; cost estimate</p>
+  </header>
+
+  <div class="container">
+    <div style="text-align:right; margin-bottom:10px;">
+      <a class="btn ghost" href="/rates">Edit material rates &rarr;</a>
+    </div>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+    <div class="card">
+      <h2>1. Upload a 2D plan (ASCII DXF) <span class="tag">optional</span></h2>
+      <form action="/parse-dxf" method="post" enctype="multipart/form-data">
+        <input type="file" name="dxf_file" accept=".dxf">
+        <p class="hint">
+          Room polygons are read from closed LWPOLYLINE/POLYLINE entities in the DXF.
+          If your plan doesn't have those (e.g. only wall centerlines, or it's a scanned
+          image/PDF), skip this and enter rooms manually below instead.
+        </p>
+        <button type="submit" class="secondary">Parse DXF &amp; prefill rooms</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>2. Or upload a 3D model (Wavefront OBJ) <span class="tag">optional</span></h2>
+      <form action="/parse-obj" method="post" enctype="multipart/form-data">
+        <input type="file" name="obj_file" accept=".obj">
+        <div class="grid-2" style="margin:12px 0;">
+          <div>
+            <label>Model units</label>
+            <select name="obj_units">
+              <option value="ft">Feet</option>
+              <option value="m">Metres</option>
+              <option value="mm">Millimetres</option>
+              <option value="cm">Centimetres</option>
+              <option value="in">Inches</option>
+            </select>
+          </div>
+          <div>
+            <label>Up axis</label>
+            <select name="obj_up_axis">
+              <option value="z">Z-up (common in CAD/architecture tools)</option>
+              <option value="y">Y-up (common in Blender/game-engine exports)</option>
+            </select>
+          </div>
+        </div>
+        <p class="hint">
+          Rooms are read as the bounding box of each named object/group
+          (<code>o name</code> or <code>g name</code>) in the OBJ file — so
+          each room should be exported as its own named group in your 3D
+          tool. Works best for roughly box-shaped rooms; irregular shapes
+          will be approximated by their bounding box. OBJ carries no unit
+          metadata, so set the correct unit above — this can't be
+          auto-detected the way DXF's units can.
+        </p>
+        <button type="submit" class="secondary">Parse OBJ &amp; prefill rooms</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>3. Project &amp; rooms</h2>
+      <form action="/estimate" method="post">
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div>
+            <label>Project name</label>
+            <input type="text" name="project_name" value="{{ project_name or 'My House' }}">
+          </div>
+          <div>
+            <label>Number of floors</label>
+            <input type="number" name="num_floors" value="1" min="1" step="1">
+          </div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label>Location (for your reference — rates.json is edited per-region)</label>
+          <input type="text" name="location" placeholder="e.g. Rajkot, Gujarat">
+        </div>
+
+        <div id="rooms">
+          <div class="room-row">
+            <div><strong>Room name</strong></div>
+            <div><strong>Floor area (sqft)</strong></div>
+            <div><strong>Perimeter (ft, optional)</strong></div>
+            <div></div>
+          </div>
+          {% if prefill_rooms %}
+            {% for r in prefill_rooms %}
+            <div class="room-row">
+              <input type="text" name="room_name" value="{{ r.name }}">
+              <input type="number" step="0.01" name="room_area" value="{{ r.floor_area_sqft }}">
+              <input type="number" step="0.01" name="room_perimeter" value="{{ r.perimeter_ft or '' }}">
+              <button type="button" class="ghost" onclick="this.parentElement.remove()">Remove</button>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="room-row">
+              <input type="text" name="room_name" placeholder="Bedroom 1">
+              <input type="number" step="0.01" name="room_area" placeholder="140">
+              <input type="number" step="0.01" name="room_perimeter" placeholder="auto">
+              <button type="button" class="ghost" onclick="this.parentElement.remove()">Remove</button>
+            </div>
+            <div class="room-row">
+              <input type="text" name="room_name" placeholder="Living Room">
+              <input type="number" step="0.01" name="room_area" placeholder="220">
+              <input type="number" step="0.01" name="room_perimeter" placeholder="auto">
+              <button type="button" class="ghost" onclick="this.parentElement.remove()">Remove</button>
+            </div>
+          {% endif %}
+        </div>
+        <button type="button" class="ghost" id="addRoom" style="margin-bottom:16px;">+ Add room</button>
+        <p class="hint">
+          If perimeter is left blank, it's estimated assuming a roughly square room —
+          fill it in for an accurate plaster/paint quantity, especially for long/narrow rooms.
+        </p>
+
+        <div class="actions">
+          <button type="submit">Calculate estimate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('addRoom').addEventListener('click', function() {
+      const rooms = document.getElementById('rooms');
+      const row = document.createElement('div');
+      row.className = 'room-row';
+      row.innerHTML = `
+        <input type="text" name="room_name" placeholder="Room name">
+        <input type="number" step="0.01" name="room_area" placeholder="sqft">
+        <input type="number" step="0.01" name="room_perimeter" placeholder="auto">
+        <button type="button" class="ghost" onclick="this.parentElement.remove()">Remove</button>`;
+      rooms.appendChild(row);
+    });
+  </script>
+</body>
+</html>

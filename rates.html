@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit material rates — Construction Cost Estimator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Edit material rates</h1>
+    <p>Override any unit price with your own local supplier quote — saved to rates.json</p>
+  </header>
+
+  <div class="container">
+    {% if saved %}
+    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0; color:#166534;">
+      Rates saved. New estimates will use these values.
+    </div>
+    {% endif %}
+
+    <form action="/rates/save" method="post">
+      <div class="card">
+        <h2>Currency &amp; overheads</h2>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div>
+            <label>Currency code (e.g. INR, USD, EUR, GBP)</label>
+            <input type="text" name="currency" value="{{ meta.get('currency', 'INR') }}">
+          </div>
+          <div></div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Contractor margin (%)</label>
+            <input type="number" step="0.1" name="overhead__contractor_margin_pct" value="{{ overheads.get('contractor_margin_pct', 0) }}">
+          </div>
+          <div>
+            <label>Contingency (%)</label>
+            <input type="number" step="0.1" name="overhead__contingency_pct" value="{{ overheads.get('contingency_pct', 0) }}">
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:14px;">
+          <div>
+            <label>Tax / GST (%)</label>
+            <input type="number" step="0.1" name="overhead__gst_pct" value="{{ overheads.get('gst_pct', 0) }}">
+          </div>
+          <div></div>
+        </div>
+      </div>
+
+      {% for category, materials in categories.items() %}
+      <div class="card">
+        <h2>{{ category.replace('_', ' ').title() }}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Unit</th>
+              <th class="num">Consumption coeff.</th>
+              <th>Basis</th>
+              <th class="num">Unit rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for material, spec in materials.items() %}
+            <tr>
+              <td>{{ material.replace('_', ' ').title() }}</td>
+              <td>{{ spec.unit }}</td>
+              <td class="num">{{ spec.consumption_coeff }}</td>
+              <td class="hint">{{ spec.coeff_basis }}</td>
+              <td class="num">
+                <input type="number" step="0.01" min="0"
+                       name="rate__{{ category }}__{{ material }}"
+                       value="{{ spec.unit_rate }}"
+                       style="width:110px; text-align:right;">
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endfor %}
+
+      <div class="actions" style="margin-bottom:30px;">
+        <button type="submit">Save rates</button>
+        <a class="btn secondary" href="/">Back to estimator</a>
+      </div>
+    </form>
+
+    <form action="/rates/reset" method="post" onsubmit="return confirm('Reset all rates to the bundled defaults? This discards your edits.');">
+      <button type="submit" class="ghost">Reset to bundled defaults</button>
+    </form>
+  </div>
+</body>
+</html>

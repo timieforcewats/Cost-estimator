@@ -1,0 +1,8 @@
+Flask>=3.0
+openpyxl>=3.1
+reportlab>=4.0
+
+# Optional, for extending beyond this MVP (see README "Extending"):
+# ezdxf>=1.3          # robust DXF/DWG parsing (replaces dxf_parser.py)
+# ifcopenshell         # 3D BIM/IFC parsing for real 3D-model input
+# requests>=2.31       # for wiring up a real live rate API in rate_provider.py

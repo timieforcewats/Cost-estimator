@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Estimate — {{ result.project.project_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <h1>{{ result.project.project_name }}</h1>
+    <p>
+      {{ result.project.location or "Location not set" }} &middot;
+      {{ result.project.num_floors }} floor(s) &middot;
+      Built-up area: {{ "{:,.0f}".format(result.project.built_up_area_sqft) }} sqft
+    </p>
+  </header>
+
+  <div class="container">
+
+    <div class="card">
+      <h2>Cost summary</h2>
+      <table class="summary-table">
+        <tr><td>Material &amp; labour subtotal</td><td class="num">{{ result.currency }} {{ "{:,.2f}".format(result.material_labour_subtotal) }}</td></tr>
+        <tr><td>Contractor margin ({{ result.overheads.get('contractor_margin_pct', 0) }}%)</td><td class="num">{{ result.currency }} {{ "{:,.2f}".format(result.contractor_margin) }}</td></tr>
+        <tr><td>Contingency ({{ result.overheads.get('contingency_pct', 0) }}%)</td><td class="num">{{ result.currency }} {{ "{:,.2f}".format(result.contingency) }}</td></tr>
+        <tr><td>Pre-tax total</td><td class="num">{{ result.currency }} {{ "{:,.2f}".format(result.pre_tax_total) }}</td></tr>
+        <tr><td>GST ({{ result.overheads.get('gst_pct', 0) }}%)</td><td class="num">{{ result.currency }} {{ "{:,.2f}".format(result.gst) }}</td></tr>
+        <tr class="grand-total"><td>Grand total</td><td class="num">{{ result.currency }} {{ "{:,.2f}".format(result.grand_total) }}</td></tr>
+        <tr><td>Cost per sqft (BUA)</td><td class="num">{{ result.currency }} {{ "{:,.2f}".format(result.cost_per_sqft) }}</td></tr>
+      </table>
+      <div class="actions">
+        <a class="btn" href="/export/{{ result_id }}/xlsx">Download Excel BOQ</a>
+        <a class="btn secondary" href="/export/{{ result_id }}/pdf">Download PDF</a>
+        <a class="btn secondary" href="/">New estimate</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Bill of Quantities, by category</h2>
+      {% for category, items in result.by_category().items() %}
+      <div class="category-block">
+        <div class="category-title">
+          <span>{{ category }}</span>
+          <span class="subtotal">{{ result.currency }} {{ "{:,.2f}".format(category_subtotals[category]) }}</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Material</th><th>Unit</th><th class="num">Qty</th>
+              <th class="num">Rate</th><th class="num">Amount</th><th>Basis</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for li in items %}
+            <tr>
+              <td>{{ li.material }}</td>
+              <td>{{ li.unit }}</td>
+              <td class="num">{{ "{:,.2f}".format(li.quantity) }}</td>
+              <td class="num">{{ "{:,.2f}".format(li.unit_rate) }}</td>
+              <td class="num">{{ "{:,.2f}".format(li.amount) }}</td>
+              <td class="hint">{{ li.coeff_basis }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endfor %}
+      <p class="hint">
+        Rates and consumption coefficients are indicative thumb-rule estimates
+        (edit rates.json for your region/suppliers). Validate against a
+        structural BOQ before using for real budgeting.
+      </p>
+    </div>
+  </div>
+</body>
+</html>

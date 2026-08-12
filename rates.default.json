@@ -1,0 +1,56 @@
+{
+  "_meta": {
+    "currency": "INR",
+    "region": "Generic India (Tier-2 city) — EDIT ME for your location",
+    "last_updated": "2026-08-12",
+    "note": "All unit_rate values are placeholders/indicative. Replace with actual quotes from your local suppliers before using for a real budget. consumption_coeff values are standard published civil-engineering thumb rules for an RCC-framed residential building; refine with a structural BOQ for accuracy beyond +/-15%."
+  },
+  "structure": {
+    "cement": {"unit": "bag(50kg)", "consumption_coeff": 0.40, "coeff_basis": "per sqft BUA", "unit_rate": 380},
+    "steel_reinforcement": {"unit": "kg", "consumption_coeff": 4.0, "coeff_basis": "per sqft BUA", "unit_rate": 68},
+    "coarse_aggregate": {"unit": "cft", "consumption_coeff": 1.5, "coeff_basis": "per sqft BUA", "unit_rate": 55},
+    "fine_aggregate_sand": {"unit": "cft", "consumption_coeff": 1.25, "coeff_basis": "per sqft BUA", "unit_rate": 65},
+    "rcc_readymix_alt": {"unit": "cum", "consumption_coeff": 0.045, "coeff_basis": "per sqft BUA (if RMC used instead of site-mix)", "unit_rate": 7200}
+  },
+  "masonry": {
+    "bricks": {"unit": "nos", "consumption_coeff": 8.0, "coeff_basis": "per sqft BUA", "unit_rate": 8.5},
+    "aac_blocks_alt": {"unit": "nos", "consumption_coeff": 1.1, "coeff_basis": "per sqft BUA (alt to bricks, 600x200x200mm)", "unit_rate": 55},
+    "masonry_cement": {"unit": "bag(50kg)", "consumption_coeff": 0.12, "coeff_basis": "per sqft BUA", "unit_rate": 380},
+    "masonry_sand": {"unit": "cft", "consumption_coeff": 0.55, "coeff_basis": "per sqft BUA", "unit_rate": 65}
+  },
+  "plastering": {
+    "plaster_cement": {"unit": "bag(50kg)", "consumption_coeff": 0.09, "coeff_basis": "per sqft wall/ceiling plaster area", "unit_rate": 380},
+    "plaster_sand": {"unit": "cft", "consumption_coeff": 0.35, "coeff_basis": "per sqft plaster area", "unit_rate": 65},
+    "labour_plaster": {"unit": "sqft", "consumption_coeff": 1.0, "coeff_basis": "per sqft plaster area", "unit_rate": 22}
+  },
+  "flooring": {
+    "vitrified_tiles": {"unit": "sqft", "consumption_coeff": 1.1, "coeff_basis": "per sqft room floor area incl. 10% wastage", "unit_rate": 75},
+    "tile_adhesive_cement": {"unit": "bag(50kg)", "consumption_coeff": 0.06, "coeff_basis": "per sqft floor area", "unit_rate": 380},
+    "flooring_labour": {"unit": "sqft", "consumption_coeff": 1.0, "coeff_basis": "per sqft floor area", "unit_rate": 25}
+  },
+  "finishing": {
+    "putty": {"unit": "kg", "consumption_coeff": 1.4, "coeff_basis": "per sqft wall area (2 coats)", "unit_rate": 22},
+    "primer": {"unit": "litre", "consumption_coeff": 0.012, "coeff_basis": "per sqft wall area", "unit_rate": 180},
+    "paint_emulsion": {"unit": "litre", "consumption_coeff": 0.011, "coeff_basis": "per sqft wall area (2 coats)", "unit_rate": 320},
+    "painting_labour": {"unit": "sqft", "consumption_coeff": 1.0, "coeff_basis": "per sqft wall area", "unit_rate": 15}
+  },
+  "doors_windows": {
+    "door_unit": {"unit": "nos", "consumption_coeff": 0.85, "coeff_basis": "per 100 sqft BUA (avg. flush door w/ frame)", "unit_rate": 9500},
+    "window_unit": {"unit": "nos", "consumption_coeff": 1.1, "coeff_basis": "per 100 sqft BUA (avg. aluminium sliding window)", "unit_rate": 7500}
+  },
+  "electrical": {
+    "wiring_points": {"unit": "point", "consumption_coeff": 0.009, "coeff_basis": "per sqft BUA (~0.9 points per 100 sqft)", "unit_rate": 850},
+    "electrical_lump": {"unit": "sqft", "consumption_coeff": 1.0, "coeff_basis": "per sqft BUA lump allowance (wire, switches, DB, MCBs)", "unit_rate": 65}
+  },
+  "plumbing": {
+    "plumbing_points": {"unit": "point", "consumption_coeff": 0.0035, "coeff_basis": "per sqft BUA (~0.35 points per 100 sqft)", "unit_rate": 1600},
+    "plumbing_lump": {"unit": "sqft", "consumption_coeff": 1.0, "coeff_basis": "per sqft BUA lump allowance (CPVC/PVC pipe, fittings)", "unit_rate": 55}
+  },
+  "overheads": {
+    "labour_general_pct": 0.0,
+    "contractor_margin_pct": 10,
+    "contingency_pct": 5,
+    "gst_pct": 18,
+    "gst_applies_to": "material_and_labour"
+  }
+}
