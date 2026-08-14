@@ -6,21 +6,24 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <div class="sheet-frame-mark tl"></div>
+  <div class="sheet-frame-mark tr"></div>
+  <div class="sheet-frame-mark bl"></div>
+  <div class="sheet-frame-mark br"></div>
+
   <header class="topbar">
     <h1>Edit material rates</h1>
-    <p>Override any unit price with your own local supplier quote — saved to rates.json</p>
+    <p>OVERRIDE ANY UNIT PRICE WITH YOUR OWN LOCAL SUPPLIER QUOTE — SAVED TO RATES.JSON</p>
   </header>
 
   <div class="container">
     {% if saved %}
-    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0; color:#166534;">
-      Rates saved. New estimates will use these values.
-    </div>
+    <div class="notice">RATES SAVED — new estimates will use these values.</div>
     {% endif %}
 
     <form action="/rates/save" method="post">
       <div class="card">
-        <h2>Currency &amp; overheads</h2>
+        <h2><span class="step-no">01</span>Currency &amp; overheads</h2>
         <div class="grid-2" style="margin-bottom:14px;">
           <div>
             <label>Currency code (e.g. INR, USD, EUR, GBP)</label>
@@ -49,7 +52,7 @@
 
       {% for category, materials in categories.items() %}
       <div class="card">
-        <h2>{{ category.replace('_', ' ').title() }}</h2>
+        <h2><span class="step-no">{{ loop.index }}</span>{{ category.replace('_', ' ').title() }}</h2>
         <table>
           <thead>
             <tr>

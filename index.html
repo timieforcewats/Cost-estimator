@@ -6,19 +6,24 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <div class="sheet-frame-mark tl"></div>
+  <div class="sheet-frame-mark tr"></div>
+  <div class="sheet-frame-mark bl"></div>
+  <div class="sheet-frame-mark br"></div>
+
   <header class="topbar">
     <h1>Construction Cost Estimator</h1>
-    <p>2D plan / 3D model / manual rooms &rarr; material BOQ &amp; cost estimate</p>
+    <p>2D PLAN / 3D MODEL / MANUAL ROOMS &rarr; MATERIAL BOQ &amp; COST ESTIMATE</p>
   </header>
 
   <div class="container">
-    <div style="text-align:right; margin-bottom:10px;">
+    <div class="top-link-row">
       <a class="btn ghost" href="/rates">Edit material rates &rarr;</a>
     </div>
     {% if error %}<div class="error">{{ error }}</div>{% endif %}
 
     <div class="card">
-      <h2>1. Upload a 2D plan (ASCII DXF) <span class="tag">optional</span></h2>
+      <h2><span class="step-no">01</span>Upload a 2D plan (ASCII DXF) <span class="tag">optional</span></h2>
       <form action="/parse-dxf" method="post" enctype="multipart/form-data">
         <input type="file" name="dxf_file" accept=".dxf">
         <p class="hint">
@@ -31,7 +36,7 @@
     </div>
 
     <div class="card">
-      <h2>2. Or upload a 3D model (Wavefront OBJ) <span class="tag">optional</span></h2>
+      <h2><span class="step-no">02</span>Or upload a 3D model (Wavefront OBJ) <span class="tag">optional</span></h2>
       <form action="/parse-obj" method="post" enctype="multipart/form-data">
         <input type="file" name="obj_file" accept=".obj">
         <div class="grid-2" style="margin:12px 0;">
@@ -67,7 +72,7 @@
     </div>
 
     <div class="card">
-      <h2>3. Project &amp; rooms</h2>
+      <h2><span class="step-no">03</span>Project &amp; rooms</h2>
       <form action="/estimate" method="post">
         <div class="grid-2" style="margin-bottom:16px;">
           <div>

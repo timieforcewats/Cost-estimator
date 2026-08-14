@@ -75,11 +75,50 @@ to use it in a browser.
   for a typical residential build — good enough for early budgeting, not
   for a tender document. A real BOQ needs a structural engineer's design.
 
-## Running it
+## Deploying (e.g. via GitHub + a host like Render/Railway/Fly.io)
+
+GitHub itself only stores and version-controls the code — it doesn't run
+a Flask app (GitHub Pages is static-sites-only). The usual pattern is:
+push this repo to GitHub, then connect a host (Render, Railway, Fly.io,
+Heroku, PythonAnywhere, etc.) to that repo for it to build and run.
+
+**Environment variables to set in your host's dashboard** (not in the
+GitHub repo itself — `.gitignore` already excludes `.env` so secrets never
+get committed):
+
+| Variable | Required? | Purpose |
+|---|---|---|
+| `SECRET_KEY` | **Yes**, in production | Signs Flask's session cookie. The app now refuses to start without one unless `FLASK_DEBUG=true`. Generate a real one with `python -c "import secrets; print(secrets.token_hex(32))"` — never reuse the placeholder in `.env.example`. |
+| `FLASK_DEBUG` | No | Leave unset or `false` in production (enables the interactive debugger and auto-reload otherwise — a real security risk if left on publicly). |
+| `PORT` | Usually auto-set by the platform | Render/Railway/Heroku inject this themselves; the app already reads it (`os.environ.get("PORT", 5000)`), so you typically don't set it yourself. |
+| `RATES_PATH` | No | Only needed if you want `rates.json` to live somewhere other than the app folder — see the persistence caveat below. |
+
+Copy `.env.example` to `.env` for local development (already gitignored).
+For an actual host, set these as real environment variables in its
+dashboard, not in a file.
+
+**Important limitation — read before relying on saved rates in
+production:** most free/hobby tiers (Render free, Railway hobby, Heroku
+dynos) use an **ephemeral filesystem** — any changes written to
+`rates.json` via the `/rates` editor, and the in-memory `_RESULTS` dict
+that export links depend on, are wiped on every restart/redeploy (which
+happens often — dyno sleep/wake, new deploys, etc.). For a real multi-user
+deployment: move rate storage to a real database or an attached
+persistent volume (point `RATES_PATH` at it), and replace `_RESULTS` with
+a database or Redis-backed store instead of an in-memory dict.
+
+**Production server:** `app.run()` (Flask's dev server) is not meant for
+production. This repo now ships a `Procfile` (`web: gunicorn app:app`) for
+platforms that use one, and `gunicorn` is in `requirements.txt` — most
+hosts will pick this up automatically; if yours needs an explicit start
+command, use `gunicorn app:app`.
+
+## Running it locally
 
 ```bash
 cd cost-estimator
 pip install -r requirements.txt
+cp .env.example .env   # then edit .env, at minimum leave FLASK_DEBUG=true for local dev
 python app.py
 # open http://127.0.0.1:5000
 ```

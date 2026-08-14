@@ -6,19 +6,24 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <div class="sheet-frame-mark tl"></div>
+  <div class="sheet-frame-mark tr"></div>
+  <div class="sheet-frame-mark bl"></div>
+  <div class="sheet-frame-mark br"></div>
+
   <header class="topbar">
     <h1>{{ result.project.project_name }}</h1>
     <p>
-      {{ result.project.location or "Location not set" }} &middot;
-      {{ result.project.num_floors }} floor(s) &middot;
-      Built-up area: {{ "{:,.0f}".format(result.project.built_up_area_sqft) }} sqft
+      {{ result.project.location or "LOCATION NOT SET" }} &middot;
+      {{ result.project.num_floors }} FLOOR(S) &middot;
+      BUILT-UP AREA: {{ "{:,.0f}".format(result.project.built_up_area_sqft) }} SQFT
     </p>
   </header>
 
   <div class="container">
 
     <div class="card">
-      <h2>Cost summary</h2>
+      <h2><span class="step-no">$</span>Cost summary</h2>
       <table class="summary-table">
         <tr><td>Material &amp; labour subtotal</td><td class="num">{{ result.currency }} {{ "{:,.2f}".format(result.material_labour_subtotal) }}</td></tr>
         <tr><td>Contractor margin ({{ result.overheads.get('contractor_margin_pct', 0) }}%)</td><td class="num">{{ result.currency }} {{ "{:,.2f}".format(result.contractor_margin) }}</td></tr>
@@ -36,7 +41,7 @@
     </div>
 
     <div class="card">
-      <h2>Bill of Quantities, by category</h2>
+      <h2><span class="step-no">BOQ</span>Bill of Quantities, by category</h2>
       {% for category, items in result.by_category().items() %}
       <div class="category-block">
         <div class="category-title">
@@ -67,7 +72,7 @@
       {% endfor %}
       <p class="hint">
         Rates and consumption coefficients are indicative thumb-rule estimates
-        (edit rates.json for your region/suppliers). Validate against a
+        (edit rates.json for your region/suppliers, or use the rate editor). Validate against a
         structural BOQ before using for real budgeting.
       </p>
     </div>

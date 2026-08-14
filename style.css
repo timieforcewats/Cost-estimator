@@ -1,68 +1,343 @@
+/* ============================================================
+   Construction Cost Estimator — visual system
+   Concept: a working technical drawing sheet, not a SaaS dashboard.
+   Signature element: the "dimension line" divider — a ruled line
+   with tick marks and arrow ends carrying the section label, the
+   way a real drawing labels a measurement. Reused at every section
+   boundary since the whole app is about measuring rooms & quantities.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
 :root {
-  --bg: #f6f7f9;
-  --card: #ffffff;
-  --ink: #1f2937;
-  --muted: #6b7280;
-  --accent: #b45309;
-  --accent-ink: #ffffff;
-  --border: #e5e7eb;
+  --paper: #EAE6D9;         /* aged drafting paper */
+  --paper-raised: #F2EFE4;  /* card surface, slightly lighter */
+  --ink: #1C2530;           /* charcoal-navy, primary linework/text */
+  --ink-soft: #5B6675;      /* secondary text */
+  --blueprint: #1F4E79;     /* structural blue — primary accent, links, rules */
+  --blueprint-deep: #16374F;
+  --safety: #C4451C;        /* burnt safety-marking orange — actions, edits, totals */
+  --safety-deep: #9C3614;
+  --concrete: #DAD5C4;      /* muted stone surface */
+  --moss: #3F6C51;          /* confirmations / saved states */
+  --moss-bg: #E6EDE5;
+  --hairline: rgba(28, 37, 48, 0.22);
+  --hairline-soft: rgba(28, 37, 48, 0.12);
+  --radius: 2px;
 }
+
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  background: var(--bg);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--paper);
   color: var(--ink);
+  background-image:
+    linear-gradient(var(--hairline-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hairline-soft) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-attachment: fixed;
 }
+
+/* ---------- Title block (header) ---------- */
 header.topbar {
   background: var(--ink);
-  color: #fff;
-  padding: 18px 28px;
+  color: var(--paper);
+  padding: 22px 28px;
+  border-bottom: 4px solid var(--blueprint);
+  position: relative;
 }
-header.topbar h1 { margin: 0; font-size: 1.15rem; font-weight: 600; }
-header.topbar p { margin: 2px 0 0; color: #9ca3af; font-size: 0.85rem; }
+header.topbar::before {
+  /* corner tick, like a drawing-sheet registration mark */
+  content: "";
+  position: absolute;
+  top: 8px; left: 8px;
+  width: 14px; height: 14px;
+  border-left: 2px solid var(--safety);
+  border-top: 2px solid var(--safety);
+}
+header.topbar h1 {
+  margin: 0;
+  font-family: 'Big Shoulders Display', sans-serif;
+  font-weight: 700;
+  font-size: 1.6rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+header.topbar p {
+  margin: 4px 0 0;
+  color: #A9B4C2;
+  font-size: 0.82rem;
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: 0.02em;
+}
 
-.container { max-width: 980px; margin: 28px auto; padding: 0 20px; }
+.container { max-width: 980px; margin: 0 auto; padding: 24px 20px 60px; }
 
+.top-link-row { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+
+/* ---------- Cards: treated as sheets, not floating panels ---------- */
 .card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  background: var(--paper-raised);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
   padding: 22px 24px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
+  position: relative;
+  box-shadow: 3px 3px 0 var(--hairline);
 }
-.card h2 { margin-top: 0; font-size: 1.05rem; }
+
+/* Dimension-line section header — the signature motif.
+   A ruled line with tick marks and arrow ends, label riding on it. */
+.card h2 {
+  margin: 0 0 20px;
+  font-family: 'Big Shoulders Display', sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--blueprint-deep);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card h2::before { content: "\2190"; color: var(--blueprint); font-size: 0.85rem; }
+.card h2::after {
+  content: "";
+  flex: 1;
+  height: 0;
+  border-top: 1px solid var(--blueprint);
+  background-image: repeating-linear-gradient(90deg, var(--blueprint) 0, var(--blueprint) 1px, transparent 1px, transparent 10px);
+  background-size: 10px 1px;
+  background-repeat: repeat-x;
+  align-self: center;
+  position: relative;
+}
+.card h2 .step-no {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--paper);
+  background: var(--blueprint);
+  padding: 2px 7px;
+  border-radius: var(--radius);
+  letter-spacing: 0;
+  text-transform: none;
+  order: -1;
+}
 
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
-input[type=text], input[type=number], input[type=file] {
-  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
-  border-radius: 6px; font-size: 0.92rem;
-}
-.room-row { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
 
+label {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  margin-bottom: 5px;
+}
+
+input[type=text], input[type=number], input[type=file], select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  border-radius: var(--radius);
+  font-size: 0.92rem;
+  font-family: 'IBM Plex Sans', sans-serif;
+  color: var(--ink);
+}
+input[type=number] { font-family: 'IBM Plex Mono', monospace; }
+input:focus, select:focus {
+  outline: 2px solid var(--blueprint);
+  outline-offset: 1px;
+}
+input[type=file] { border-style: dashed; padding: 10px; cursor: pointer; }
+
+.room-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+.room-row strong {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+/* ---------- Buttons: clipped corner, drafting-tool feel ---------- */
 button, .btn {
-  background: var(--accent); color: var(--accent-ink); border: none;
-  padding: 10px 18px; border-radius: 6px; font-size: 0.92rem; cursor: pointer;
-  text-decoration: none; display: inline-block;
+  background: var(--safety);
+  color: #FBF8F1;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+  font-size: 0.85rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: background 0.12s ease;
 }
-button.secondary, .btn.secondary { background: #374151; }
-button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 6px 10px; }
+button:hover, .btn:hover { background: var(--safety-deep); }
+button.secondary, .btn.secondary {
+  background: var(--blueprint);
+}
+button.secondary:hover, .btn.secondary:hover { background: var(--blueprint-deep); }
+button.ghost, .btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  padding: 7px 14px;
+  clip-path: none;
+}
+button.ghost:hover, .btn.ghost:hover { background: var(--concrete); }
 
-.error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
-.hint { color: var(--muted); font-size: 0.8rem; margin-top: 6px; }
+.error {
+  background: #F5E4DC;
+  border: 1px solid var(--safety);
+  border-left: 4px solid var(--safety);
+  color: var(--safety-deep);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+}
+.notice {
+  background: var(--moss-bg);
+  border: 1px solid var(--moss);
+  border-left: 4px solid var(--moss);
+  color: var(--moss);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+  font-family: 'IBM Plex Mono', monospace;
+}
 
+.hint {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.hint code {
+  background: var(--concrete);
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.tag {
+  display: inline-block;
+  background: var(--concrete);
+  color: var(--ink-soft);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: var(--radius);
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+/* ---------- Tables styled as architectural "schedules" ---------- */
 table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
-th { background: #f9fafb; color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.03em; }
-td.num, th.num { text-align: right; }
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+th {
+  background: var(--blueprint);
+  color: var(--paper);
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+}
+td { font-family: 'IBM Plex Sans', sans-serif; }
+td.num, th.num {
+  text-align: right;
+  font-family: 'IBM Plex Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
 
-.category-block { margin-bottom: 22px; }
-.category-title { font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
-.category-title .subtotal { color: var(--accent); }
+.category-block { margin-bottom: 24px; }
+.category-title {
+  font-family: 'Big Shoulders Display', sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 4px;
+}
+.category-title .subtotal {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--safety);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
 
-.summary-table td:first-child { color: var(--muted); }
-.summary-table tr.grand-total td { font-weight: 700; font-size: 1.05rem; border-top: 2px solid var(--ink); }
+.summary-table td:first-child { color: var(--ink-soft); }
+.summary-table td.num { font-family: 'IBM Plex Mono', monospace; }
+.summary-table tr.grand-total td {
+  font-weight: 600;
+  font-size: 1.15rem;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  color: var(--safety-deep);
+  font-family: 'IBM Plex Mono', monospace;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.summary-table tr.grand-total td:first-child {
+  font-family: 'Big Shoulders Display', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  font-size: 1rem;
+}
 
-.actions { display: flex; gap: 10px; margin-top: 16px; }
-.tag { display: inline-block; background: #fef3c7; color: #92400e; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; margin-left: 8px; }
+.actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+/* ---------- Sheet frame corner marks on the page shell ---------- */
+.sheet-frame-mark {
+  position: fixed;
+  width: 16px;
+  height: 16px;
+  border-color: var(--ink-soft);
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 0;
+}
+.sheet-frame-mark.tl { top: 14px; left: 14px; border-left: 1px solid; border-top: 1px solid; }
+.sheet-frame-mark.tr { top: 14px; right: 14px; border-right: 1px solid; border-top: 1px solid; }
+.sheet-frame-mark.bl { bottom: 14px; left: 14px; border-left: 1px solid; border-bottom: 1px solid; }
+.sheet-frame-mark.br { bottom: 14px; right: 14px; border-right: 1px solid; border-bottom: 1px solid; }
+
+@media (max-width: 640px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .room-row { grid-template-columns: 1fr; }
+  header.topbar h1 { font-size: 1.25rem; }
+}

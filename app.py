@@ -27,13 +27,49 @@ from rate_provider import StaticRateProvider
 from export_utils import export_to_excel, export_to_pdf
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-RATES_PATH = os.path.join(BASE_DIR, "rates.json")
+RATES_PATH = os.environ.get("RATES_PATH", os.path.join(BASE_DIR, "rates.json"))
+
+
+def _load_dotenv_if_present():
+    """Minimal .env loader (no python-dotenv dependency needed). Only sets
+    a variable if it isn't already set in the real environment, so real
+    platform env vars (Render/Railway/Heroku dashboard, etc.) always win
+    over a local .env file."""
+    env_path = os.path.join(BASE_DIR, ".env")
+    if not os.path.exists(env_path):
+        return
+    with open(env_path, "r") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            key, value = key.strip(), value.strip().strip('"').strip("'")
+            os.environ.setdefault(key, value)
+
+
+_load_dotenv_if_present()
+
+DEBUG = os.environ.get("FLASK_DEBUG", "false").lower() in ("1", "true", "yes")
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "dev-only-secret-not-for-production"
+    else:
+        raise RuntimeError(
+            "SECRET_KEY environment variable is not set. Generate one with "
+            "`python -c \"import secrets; print(secrets.token_hex(32))\"` "
+            "and set it in your deployment platform's environment variables "
+            "(or in a local .env file for development)."
+        )
 
 app = Flask(__name__)
-app.secret_key = "dev-only-secret-change-me"  # replace for any real deployment
+app.secret_key = SECRET_KEY
 
 # In-memory store of last computed estimate per session (demo-grade; use a
-# real DB/session store for multi-user production use).
+# real DB/session store for multi-user production use — see README
+# "Deploying" section for why this and rates.json edits don't survive
+# restarts on most free-tier hosts).
 _RESULTS = {}
 
 
@@ -213,4 +249,5 @@ def export(result_id, fmt):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(debug=DEBUG, host="0.0.0.0", port=port)

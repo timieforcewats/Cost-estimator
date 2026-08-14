@@ -1,6 +1,7 @@
 Flask>=3.0
 openpyxl>=3.1
 reportlab>=4.0
+gunicorn>=21.2   # production WSGI server — Flask's dev server (app.run()) is not for production use
 
 # Optional, for extending beyond this MVP (see README "Extending"):
 # ezdxf>=1.3          # robust DXF/DWG parsing (replaces dxf_parser.py)
